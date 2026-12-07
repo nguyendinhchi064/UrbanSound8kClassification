@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-07T17:42:22",
+  "commit": "2d19940c7ad510ba7cd636173893600d1a7c562c",
+  "device": "cpu",
+  "python": "3.12.16",
+  "torch": "2.15.0+cpu",
+  "sklearn": "1.9.1",
+  "class_order": [
+    "air_conditioner",
+    "car_horn",
+    "children_playing",
+    "dog_bark",
+    "drilling",
+    "engine_idling",
+    "gun_shot",
+    "jackhammer",
+    "siren",
+    "street_music"
+  ],
+  "models": {
+    "Custom CNN": {
+      "checkpoint": "checkpoints\\best_cnn.pth",
+      "sha256": "d727a7d929f884ec8386e3909f729b882e766688f5612f80ad1344e866e381dc"
+    },
+    "ResNet18": {
+      "checkpoint": "checkpoints\\best_transfer_resnet18.pth",
+      "sha256": "d9b6a55dbeb84cfc92718f9cd510090b0098b18a1922c9787823322ce50e2bb8"
+    },
+    "MobileNetV2": {
+      "checkpoint": "checkpoints\\best_transfer_mobilenet_v2.pth",
+      "sha256": "1a2ebf40e1283a028dceffc44ff4da2e0e0fe9e66eb3cd63dc18cbe19ec5874b"
+    }
+  }
+}

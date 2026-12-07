@@ -100,7 +100,7 @@ Training uses folds 1–8, validation fold 9 and final testing fold 10. One sour
 
 `notebooks/spectrogram_analysis.ipynb` compares STFT and Log-Mel spectrograms and selects **Log-Mel**: it has 8 times fewer values per clip (128 × 173 instead of 1,025 × 173) and keeps fine frequency resolution at low frequencies, where much of the energy of urban sounds lies. The network takes the full 4 s spectrogram, **(1, 128, 173)**: cropping to 128 frames would drop about 24% of the real audio frames, and resizing would distort sound durations.
 
-`src/model.py` defines `UrbanSoundCNN`:
+`src/model.py` defines `UrbanSoundCNN` (design rationale and comparison with LeNet, VGG, ResNet and MobileNet in [docs/cnn_architecture_research.md](docs/cnn_architecture_research.md)):
 
 | Stage | Layers | Output shape |
 |---|---|---|
@@ -141,11 +141,31 @@ uv pip install -r requirements-transfer.txt
 python -m scripts.validate_transfer_checkpoint --checkpoint checkpoints/best_transfer_resnet18.pth
 ```
 
+## Final evaluation
+
+Fold 10 is evaluated once, after the team freezes the selected checkpoints:
+
+```bash
+python -m scripts.evaluate_test --check   # loads each checkpoint and replays fold 9 only
+python -m scripts.evaluate_test           # one-time test run on fold 10
+```
+
+The script stops if a checkpoint does not reproduce its recorded validation accuracy, writes `reports/final_test_results.csv` with accuracy and macro precision, recall and F1, and saves predictions, confusion matrices, per-class metrics and the run details (commit, versions, checkpoint hashes) in `reports/final_test/`. It refuses to overwrite an existing result unless `--overwrite` is given.
+
+## Results demo
+
+Open [demo/index.html](demo/index.html) in a browser for a one-page summary of the results: dataset, spectrograms, the custom CNN, training experiments, transfer learning and per-class errors. It works offline. After results change, rebuild it from the files in `reports/`:
+
+```bash
+python -m scripts.build_demo
+```
+
+When the final test evaluation is done, save it as `reports/final_test_results.csv` (columns `model, accuracy, macro_precision, macro_recall, macro_f1`, in percent) and rebuild: the page then shows the test table instead of the pending notice.
+
 ## Repository layout
 
 | Directory | Contents |
 |---|---|
-| report/ | Result of the different models |
 | notebooks/ | Executed dataset, spectrogram and transfer-learning notebooks |
 | src/ | Shared preprocessing, feature cache, dataset loaders and model implementations |
 | scripts/ | Dataset preparation, training, analysis, inference and experiment reproduction |
@@ -153,8 +173,9 @@ python -m scripts.validate_transfer_checkpoint --checkpoint checkpoints/best_tra
 | metadata/ | Metadata and audio properties |
 | figures/ | Data visualizations, training curves and model comparisons |
 | checkpoints/ | Selected custom and transfer CNN model weights |
-| tests/ | Dataset, feature and model tests |
-| docs/ | Repository navigation and handoff |
+| tests/ | Preprocessing, dataset path, feature cache, analysis, custom CNN and transfer tests |
+| docs/ | Repository navigation, final evaluation handoff and CNN architecture research |
+| demo/ | Self-contained results page (`demo/index.html`) and its template |
 
 ## Reproduce the analysis
 

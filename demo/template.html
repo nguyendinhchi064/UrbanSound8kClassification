@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UrbanSound8K Results</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a results showcase for a class demo, graphics-desk calm, no scroll effects
+   IDEA a sound lab readout, coloured like the magma spectrograms the models read
+   PICTURE validation accuracy against model size, every model a labelled point
+   COLOUR aubergine #2b1145 lead band, white ground, magma orange #ee6a35 accent, rose #b3367a support
+   TYPE Inter Tight 700 titles + Inter text
+   LAYOUT finding and key figures across the top, wide chart beneath; sections as full-width bands; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#120b19);--ink:light-dark(#17121d,#f1ebf4);--mute:light-dark(#5e5566,#b3a8ba);--rule:light-dark(#e6e0ea,#2d2236);--panel:light-dark(#f7f3f8,#1b1224);--lead:#2b1145;--acc:#ee6a35;--rose:light-dark(#b3367a,#e0679f);--pale:#fcecc0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:clamp(26px,3.2vw,36px)}h3{font-size:18px}
+p{margin:.6em 0;max-width:68ch}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,system-ui,sans-serif}
+.scroll{overflow-x:auto}
+code{overflow-wrap:anywhere}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--mute)}
+.panel{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:18px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+th{font-weight:600;font-size:13px;color:var(--mute)}
+td.r,th.r{text-align:right}
+button{font:inherit}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--lead);color:#fff;border-color:var(--lead)}
+.seg button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute)}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:var(--lead);color:#fff;border-bottom:1px solid #ffffff22}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:0 max(5vw,16px)}
+nav a,nav b{flex:none}
+nav a{color:#ffffffcc;text-decoration:none;font-size:14px;padding:14px 10px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{color:#fff;text-decoration:underline}
+nav b{font-family:"Inter Tight",sans-serif;margin-right:10px;white-space:nowrap}
+</style>
+<nav aria-label="Sections"><div class="wrap"><b>UrbanSound8K</b>
+<a href="#results">Results</a><a href="#data">Data</a><a href="#features">Spectrograms</a><a href="#cnn">Custom CNN</a><a href="#training">Training</a><a href="#transfer">Transfer learning</a><a href="#classes">Per class</a><a href="#test">Final test</a><a href="#team">Team</a>
+</div></nav>
+
+<style>
+.hero{background:var(--lead);color:#fff}
+.hero .lede{color:#e6d9ee}
+.hero h1{font-size:clamp(32px,4.6vw,52px);max-width:22ch}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:#ffffff26;border:1px solid #ffffff26;border-radius:10px;overflow:hidden}
+.kpi{background:var(--lead);padding:14px 16px}
+.kpi strong{display:block;font:700 clamp(26px,3vw,34px)/1.1 "Inter Tight",sans-serif;color:var(--pale)}
+.kpi span{font-size:13px;color:#e6d9ee}
+.hero .fig{min-height:380px;margin-top:26px}
+.hero .note{color:#cdbcd8}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:#e6d9ee;margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+@media(max-width:820px){.top{grid-template-columns:1fr}}
+</style>
+<header class="band hero" id="results"><div class="wrap">
+<div class="top">
+<div>
+<h1>A 1.2-million-parameter CNN matches ImageNet ResNet18 on city sounds</h1>
+<p class="lede">Ten classes of urban sound, from sirens to jackhammers, classified from log-Mel spectrograms. Our own CNN is within one point of a fine-tuned ResNet18 that is nine times larger; models pretrained on AudioSet lead at about 90%.</p>
+</div>
+<div class="kpis" id="kpis"></div>
+</div>
+<div class="fig" id="hero-fig" role="img" aria-label="Validation accuracy against number of parameters for each model"><svg></svg></div>
+<div class="legend"><span><i style="background:var(--acc)"></i>Custom CNN, trained from scratch</span><span><i style="background:#f3b6cf"></i>ImageNet transfer</span><span><i style="background:var(--pale)"></i>AudioSet transfer (extra pretraining, reported separately)</span></div>
+<p class="note">Validation fold 9 (816 clips). Parameters on a log scale. The ensemble has no single size, so it is drawn as a line.</p>
+</div></header>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:22px;counter-reset:s}
+.flow div{border:1px solid var(--rule);border-radius:10px;padding:14px;background:var(--panel);position:relative}
+.flow b{display:block;font-family:"Inter Tight",sans-serif;font-size:17px}
+.flow span{font-size:14px;color:var(--mute)}
+.flow code{font-size:12.5px;color:var(--rose);overflow-wrap:anywhere}
+@media(max-width:820px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.flow{grid-template-columns:1fr}}
+</style>
+<section class="band"><div class="wrap">
+<h2>From a recording to one of ten classes</h2>
+<div class="flow">
+<div><b>Audio clip</b><span>WAV, up to 4 s, 8,732 clips in 10 folds</span><br><code>metadata/UrbanSound8K.csv</code></div>
+<div><b>Preprocessing</b><span>22,050 Hz, mono, padded to 4 s, peak-normalized</span><br><code>src/audio_preprocessing.py</code></div>
+<div><b>Log-Mel spectrogram</b><span>128 mel bands × 173 frames, scaled to [0, 1], cached once</span><br><code>src/features.py</code></div>
+<div><b>CNN</b><span>custom network or a pretrained backbone, input (1, 128, 173)</span><br><code>src/model.py</code></div>
+<div><b>Prediction</b><span>10 logits, the largest is the class</span><br><code>scripts/train.py</code></div>
+</div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:20px}
+.rows{display:grid;gap:7px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px}
+.row .bar{height:16px;background:var(--panel);border-radius:3px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--lead);border-radius:3px}
+:root[data-theme=dark] .row .bar i{background:#9b6fc4}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .row .bar i{background:#9b6fc4}}
+.row .v{text-align:right}
+.row .bar i.hl{background:var(--acc)}
+@media(max-width:820px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band" id="data" style="border-top:1px solid var(--rule)"><div class="wrap">
+<h2>Ten classes, uneven in size and length</h2>
+<p class="lede">Car horns and gun shots have fewer than half the clips of other classes, and most of them are shorter than four seconds, so the rest of their 4-second input is silence padding.</p>
+<div class="two">
+<div>
+<div class="seg" role="group" aria-label="Measure"><button id="d-count" aria-pressed="true">Clips per class</button><button id="d-short" aria-pressed="false">Share shorter than 4 s</button></div>
+<div class="rows" id="class-rows" style="margin-top:14px"></div>
+</div>
+<div>
+<h3>Source-disjoint fixed holdout</h3>
+<div class="scroll"><table style="margin-top:10px"><thead><tr><th>Split</th><th>Folds</th><th class="r">Clips</th></tr></thead><tbody id="split-rows"></tbody></table></div>
+<p class="note">One source recording appeared in both training and validation folds; its 79 training clips are removed so no recording leaks across splits. Fold 10 is used once, for the final evaluation.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.shot{border:1px solid var(--rule);border-radius:10px;overflow:hidden;background:#fff}
+.shot img{display:block;width:100%;height:auto}
+.obs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}
+.obs div{border-top:3px solid var(--rose);padding-top:8px;font-size:15px}
+@media(max-width:700px){.obs{grid-template-columns:1fr}}
+</style>
+<section class="band" id="features" style="background:var(--panel)"><div class="wrap">
+<h2>Each class leaves its own shape in the spectrogram</h2>
+<p class="lede">Average log-Mel spectrogram of each class over the training split. Brighter means more energy; time runs left to right over the 4-second clip.</p>
+<div class="shot" style="margin-top:16px"><img src="__IMG_CLASS_MEANS__" alt="Average log-Mel spectrogram for each of the ten classes" loading="lazy"></div>
+<div class="obs">
+<div><b>Short events</b><br>Gun shots and dog barks put their energy in the first second; the dark right side is the silence padding of short clips.</div>
+<div><b>Steady sounds</b><br>Air conditioners and idling engines stay low and even across the clip, drilling and street music are broadband.</div>
+<div><b>Tonal sounds</b><br>Car horns draw evenly spaced harmonic stripes; sirens sit in a band around 500 to 2,000 Hz.</div>
+</div>
+<div class="two" style="align-items:start">
+<div class="shot"><img src="__IMG_STFT_VS_LOGMEL__" alt="STFT and log-Mel spectrograms of the same clips side by side" loading="lazy"></div>
+<div>
+<h3>Log-Mel keeps the information at one eighth of the size</h3>
+<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Representation</th><th class="r">Values per clip</th><th class="r">Baseline accuracy</th><th class="r">Macro F1</th></tr></thead><tbody id="repr-rows"></tbody></table></div>
+<p class="note">Same linear classifier on per-band mean and spread, trained on 600 clips and scored on fold 9. The 0.1-point gap is well inside the noise of an 816-clip fold, so the smaller log-Mel input was chosen for every model.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.arch{display:grid;gap:6px;margin-top:18px}
+.layer{display:grid;grid-template-columns:8em minmax(0,1fr) 9.5em 6.5em;gap:12px;align-items:center;font-size:14px;padding:8px 0;border-bottom:1px solid var(--rule)}
+.layer .blk{height:22px;border-radius:4px;background:var(--rose)}
+.layer b{font-family:"Inter Tight",sans-serif}
+@media(max-width:600px){.layer{grid-template-columns:6em minmax(0,1fr) 6.4em}.layer .p{display:none}}
+</style>
+<section class="band" id="cnn"><div class="wrap">
+<div class="two" style="margin-top:0">
+<div>
+<h2>Custom CNN: four VGG-style blocks and a small head</h2>
+<p class="lede">Each block runs two 3×3 convolutions with batch normalization and ReLU, then halves the map with max pooling. Global average pooling replaces a large flatten layer, so the classifier needs only 34,186 weights.</p>
+<div class="arch" id="arch"></div>
+<p class="note">Bar length shows each stage's share of the parameters. Output shape is channels × mel bands × frames.</p>
+</div>
+<div class="panel" style="align-self:start">
+<div class="kpis" style="background:var(--rule);border-color:var(--rule)" id="cnn-kpis"></div>
+<p class="note" style="margin-top:12px">Full layer table in <code>reports/custom_cnn_summary.txt</code>; the input choice is explained in <code>notebooks/spectrogram_analysis.ipynb</code>.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.dots{display:grid;gap:4px;margin-top:14px}
+.dot{display:grid;grid-template-columns:12em minmax(0,1fr) 4.2em;gap:10px;align-items:center;font-size:14px;min-height:30px}
+.track{position:relative;height:24px;border-bottom:1px dashed var(--rule)}
+.track i{position:absolute;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--lead)}
+:root[data-theme=dark] .track i{background:#b892d8}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .track i{background:#b892d8}}
+.track i.hl{background:var(--acc)}.track i.base{background:var(--mute)}
+.track s{position:absolute;top:50%;height:2px;background:var(--rule);text-decoration:none}
+.axis{display:grid;grid-template-columns:12em minmax(0,1fr) 4.2em;gap:10px;font-size:12.5px;color:var(--mute)}
+.axis div{display:flex;justify-content:space-between}
+#curve-fig{min-height:320px}
+@media(max-width:600px){.dot,.axis{grid-template-columns:8.5em minmax(0,1fr) 3.6em}}
+</style>
+<section class="band" id="training" style="border-top:1px solid var(--rule)"><div class="wrap">
+<h2>Tuning lifted the custom CNN from 80.5% to 86.9%</h2>
+<p class="lede">Twelve training runs on the same architecture. A lower learning rate and smaller batches did most of the work; removing layers or filters hurt.</p>
+<div class="two">
+<div>
+<h3>Best validation accuracy per run</h3>
+<div class="dots" id="exp-rows"></div>
+<div class="axis"><span></span><div><span>70%</span><span>80%</span><span>90%</span></div><span></span></div>
+</div>
+<div>
+<h3>Selected run, epoch by epoch</h3>
+<div class="seg" role="group" aria-label="Curve" style="margin-top:10px"><button id="c-acc" aria-pressed="true">Accuracy</button><button id="c-loss" aria-pressed="false">Loss</button></div>
+<div class="fig" id="curve-fig" role="img" aria-label="Training and validation curves of the selected run"><svg></svg></div>
+<p class="note">Learning rate 0.0001, batch 16, Adam, early stopping with patience 10: best epoch 36, stopped at 46. The gap between training and validation shows the remaining overfitting.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.st{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;font-size:14px;min-height:46px;border-bottom:1px solid var(--rule)}
+.st .track{height:34px;border:0}
+.st .track b{position:absolute;top:-2px;font-size:11.5px;font-weight:500;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:13px;color:var(--mute);margin-top:8px}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="band" id="transfer" style="background:var(--panel)"><div class="wrap">
+<h2>Fine-tuning matters more than the choice of ImageNet backbone</h2>
+<p class="lede">Frozen ImageNet features reach only 75 to 81%. Unfreezing the backbone adds 2 to 12 points; with full fine-tuning, ResNet18 and MobileNetV2 reach the custom CNN's level but not clearly past it.</p>
+<div class="two">
+<div>
+<h3>Best accuracy per training strategy, seed 42</h3>
+<div id="stage-rows" style="margin-top:10px"></div>
+<div class="axis" style="grid-template-columns:9em minmax(0,1fr)"><span></span><div><span>74%</span><span>82%</span><span>90%</span></div></div>
+<div class="key"><span><i style="background:var(--mute)"></i>Frozen backbone</span><span><i style="background:var(--rose)"></i>Partial fine-tuning</span><span><i style="background:var(--acc)"></i>Full fine-tuning</span><span>│ Custom CNN 86.9%</span></div>
+</div>
+<div>
+<h3>Robustness</h3>
+<p>Across three seeds ResNet18 averaged <b class="num" id="seed-mean"></b>, slightly below the custom CNN. Its best run is the selected checkpoint, but the difference is within seed-to-seed variation.</p>
+<p>AudioSet-pretrained EfficientAT models were trained on sound rather than photographs and gain about three points. They use extra data and a different frontend, so the team reports them separately.</p>
+</div>
+</div>
+<h3 style="margin-top:30px">Accuracy and cost of every selected model</h3>
+<div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Model</th><th>Pretraining</th><th class="r">Accuracy</th><th class="r">Macro F1</th><th class="r">Parameters</th><th class="r">MACs</th><th class="r">Latency</th><th class="r">Checkpoint</th></tr></thead><tbody id="model-rows"></tbody></table></div>
+<p class="note">Validation fold 9. MACs per spectrogram; latency for one clip on Apple MPS, excluding audio decoding. Both depend on hardware and are indicative. The custom CNN checkpoint also stores the optimizer state.</p>
+</div></section>
+
+<style>
+.pc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,48px);margin-top:18px}
+.cm{display:grid;grid-template-columns:7.5em repeat(10,minmax(0,1fr));gap:2px;font-size:12.5px}
+.cm div{display:flex;align-items:center;justify-content:center;min-height:32px;border-radius:3px;font-variant-numeric:tabular-nums}
+.cm .lab{justify-content:flex-end;padding-right:6px;text-align:right;color:var(--mute);line-height:1.15}
+.cm .colh{color:var(--mute);min-height:20px;font-size:11.5px}
+@media(max-width:820px){.pc{grid-template-columns:1fr}}
+@media(max-width:480px){.cm{grid-template-columns:5.2em repeat(10,minmax(0,1fr));font-size:11px}.cm div{min-height:26px}}
+</style>
+<section class="band" id="classes"><div class="wrap">
+<h2>Air conditioners are the hardest class to recognise</h2>
+<p class="lede">Steady, low-frequency hums sound alike: air conditioners are often taken for street music or idling engines, and drilling for jackhammers. Sirens, car horns and gun shots are almost never missed.</p>
+<div class="seg" role="group" aria-label="Model" id="pc-models" style="margin-top:14px"></div>
+<div class="pc">
+<div><h3>F1 score per class</h3><div class="rows" id="f1-rows" style="margin-top:12px"></div></div>
+<div><h3>Confusion matrix, share of each true class</h3><div class="scroll"><div class="cm" id="cm" style="margin-top:12px"></div></div><p class="note">Rows are true classes, columns predicted classes in the same order. Numbers are clip counts.</p></div>
+</div>
+<p class="note">Per-class results were saved for the transfer models; the custom CNN run kept only overall metrics.</p>
+</div></section>
+
+<style>
+.pending{border:2px dashed var(--acc);border-radius:12px;padding:22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+.pending ol{margin:.4em 0 0;padding-left:1.2em}
+@media(max-width:700px){.pending{grid-template-columns:1fr}}
+</style>
+<section class="band" id="test" style="background:var(--panel)"><div class="wrap">
+<h2 id="test-title">Final test on fold 10</h2>
+<div id="test-body" style="margin-top:16px"></div>
+</div></section>
+
+<style>
+.team{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:18px}
+.team div{border-top:3px solid var(--lead);padding-top:10px}
+:root[data-theme=dark] .team div{border-color:#9b6fc4}
+.team b{display:block;font-family:"Inter Tight",sans-serif;font-size:17px}
+.team span{font-size:14px;color:var(--mute)}
+footer{border-top:1px solid var(--rule)}
+footer a{color:var(--rose)}
+@media(max-width:820px){.team{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.team{grid-template-columns:1fr}}
+</style>
+<section class="band" id="team"><div class="wrap">
+<h2>Who built what</h2>
+<div class="team">
+<div><b>Soukaina Bahami</b><span>Member 1 · dataset exploration, audio preprocessing, STFT and log-Mel pipeline</span></div>
+<div><b>Dinh Chi Nguyen</b><span>Member 2 · spectrogram analysis, feature cache and data loaders, custom CNN architecture</span></div>
+<div><b>Rakesh Pallepogu</b><span>Member 3 · CNN training loop, hyperparameter experiments, regularization</span></div>
+<div><b>Mahij Gosai</b><span>Member 4 · ImageNet transfer learning, AudioSet extension, benchmarks</span></div>
+</div>
+</div></section>
+<footer class="band" style="padding-block:22px"><div class="wrap note">
+Built with <code>python -m scripts.build_demo</code> from the result files in <code>reports/</code><span id="commit"></span>. Source: <a href="https://github.com/nguyendinhchi064/UrbanSound8kClassification">github.com/nguyendinhchi064/UrbanSound8kClassification</a>. Dataset: UrbanSound8K, Salamon, Jacoby and Bello, 2014.
+</div></footer>
+
+<script id="demo-data" type="application/json">__DEMO_DATA__</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('demo-data').textContent);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pct = (v, d = 1) => v == null ? '–' : Number(v).toFixed(d) + '%';
+const big = v => v == null ? '–' : v >= 1e9 ? (v / 1e9).toFixed(2) + ' G' : v >= 1e6 ? (v / 1e6).toFixed(2) + ' M' : v.toLocaleString('en-US');
+const pretty = n => n.replace(/_/g, ' ');
+const M = Object.fromEntries(D.models.map(m => [m.key, m]));
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+
+$('kpis').innerHTML = [
+  [pct(M.custom.acc), 'Custom CNN, validation'],
+  [pct(M.resnet18.acc), 'Best ImageNet transfer (ResNet18)'],
+  [pct(M.mn20.acc), 'Best single AudioSet model'],
+  [D.clips.toLocaleString('en-US'), 'clips in 10 classes'],
+].map(([v, l]) => `<div class="kpi"><strong class="num">${esc(v)}</strong><span>${esc(l)}</span></div>`).join('');
+
+const famColor = {Custom: css('--acc'), ImageNet: '#f3b6cf', AudioSet: css('--pale')};
+const labelPos = {custom: 'above', mobilenet: 'below', resnet18: 'right', efficientnet: 'below', densenet: 'right', mn10: 'above', mn20: 'left'};
+function drawHero() {
+  const box = $('hero-fig'), s = box.querySelector('svg'), W = s.clientWidth, H = s.clientHeight;
+  const narrow = W < 520, m = {l: 44, r: 18, t: 16, b: 38};
+  const x0 = Math.log10(8e5), x1 = Math.log10(3e7), y0 = 82, y1 = 92;
+  const X = v => m.l + (Math.log10(v) - x0) / (x1 - x0) * (W - m.l - m.r);
+  const Y = v => m.t + (y1 - v) / (y1 - y0) * (H - m.t - m.b);
+  let g = '';
+  for (let v = 82; v <= 92; v += 2) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#ffffff22"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" fill="#cdbcd8">${v}%</text>`;
+  for (const v of [1e6, 3e6, 1e7, 3e7]) if (!narrow || v !== 3e6) g += `<text x="${X(v)}" y="${H - 12}" text-anchor="${v === 3e7 ? 'end' : 'middle'}" fill="#cdbcd8">${v / 1e6}M${narrow ? '' : ' params'}</text>`;
+  const ens = M.ensemble;
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(ens.acc)}" y2="${Y(ens.acc)}" stroke="${css('--pale')}" stroke-dasharray="5 5" opacity=".8"/><text x="${m.l + 8}" y="${Y(ens.acc) - 8}" fill="${css('--pale')}">${narrow ? 'Ensemble' : esc(ens.name)} ${pct(ens.acc)}</text>`;
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(M.custom.acc)}" y2="${Y(M.custom.acc)}" stroke="${css('--acc')}" stroke-width="1" opacity=".45"/>`;
+  for (const md of D.models.filter(d => d.params)) {
+    const cx = X(md.params), cy = Y(md.acc), r = md.key === 'custom' ? 9 : 7;
+    const pos = narrow && md.key === 'mn10' ? 'below' : narrow && md.key === 'resnet18' ? 'above' : labelPos[md.key] || 'right';
+    const name = narrow ? md.name.replace('EfficientAT ', '').replace('EfficientNet-B0', 'EffNet-B0') : md.name;
+    const t = `${esc(name)} ${pct(md.acc)}`;
+    const [tx, ty, an] = pos === 'above' ? [cx, cy - 15, 'middle'] : pos === 'below' ? [cx, cy + 24, 'middle'] : pos === 'left' ? [cx - 13, cy + 4, 'end'] : [cx + 13, cy + 4, 'start'];
+    g += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${famColor[md.family]}" stroke="#2b1145" stroke-width="2"/><text x="${tx}" y="${ty}" text-anchor="${an}" fill="#fff" style="paint-order:stroke;stroke:#2b1145;stroke-width:4px;font-weight:${md.key === 'custom' ? 600 : 400}">${t}</text>`;
+  }
+  s.innerHTML = g;
+}
+
+let classMode = 'count';
+function drawClasses() {
+  const max = Math.max(...D.classes.map(c => c[classMode]));
+  $('class-rows').innerHTML = D.classes.map(c => {
+    const v = c[classMode], hl = c.count < 500;
+    return `<div class="row"><span>${esc(pretty(c.name))}</span><div class="bar"><i class="${hl ? 'hl' : ''}" style="width:${v / max * 100}%"></i></div><span class="v num">${classMode === 'count' ? v.toLocaleString('en-US') : pct(v)}</span></div>`;
+  }).join('');
+  $('d-count').setAttribute('aria-pressed', classMode === 'count'); $('d-short').setAttribute('aria-pressed', classMode === 'short');
+}
+$('d-count').onclick = () => { classMode = 'count'; drawClasses(); };
+$('d-short').onclick = () => { classMode = 'short'; drawClasses(); };
+$('split-rows').innerHTML = [['Training', '1–8', D.splits.train], ['Validation', '9', D.splits.validation], ['Test', '10', D.splits.test]]
+  .map(([a, b, c]) => `<tr><td>${a}</td><td>${b}</td><td class="r num">${c.toLocaleString('en-US')}</td></tr>`).join('');
+
+$('repr-rows').innerHTML = D.representations.map(r => `<tr><td data-l="Representation"><b>${esc(r.name)}</b> <span class="note">${r.bins} × ${r.frames}</span></td><td class="r num" data-l="Values per clip">${(r.bins * r.frames).toLocaleString('en-US')}</td><td class="r num" data-l="Baseline accuracy">${pct(r.acc)}</td><td class="r num" data-l="Macro F1">${pct(r.f1)}</td></tr>`).join('');
+
+const maxBlock = Math.max(...D.cnn.blocks.map(b => b.params));
+const archRows = [['Input', 'log-Mel spectrogram', '(1, 128, 173)', 0], ...D.cnn.blocks.map((b, i) => [`Block ${i + 1}`, `${32 * 2 ** i} filters`, b.shape, b.params]), ['Head', 'pool → FC 128 → FC 10', '(10)', D.cnn.head]];
+$('arch').innerHTML = archRows.map(([n, d, sh, p]) => `<div class="layer"><b>${n}</b><div><div class="blk" style="width:${Math.max(p / maxBlock * 100, 1.5)}%;${p ? '' : 'background:var(--rule)'}"></div><span class="note">${esc(d)}</span></div><span class="num">${esc(sh)}</span><span class="num p" style="text-align:right">${p ? p.toLocaleString('en-US') : ''}</span></div>`).join('');
+$('cnn-kpis').innerHTML = [[D.cnn.total.toLocaleString('en-US'), 'parameters'], [big(M.custom.macs), 'MACs per clip'], [(D.cnn.total * 4 / 2 ** 20).toFixed(1) + ' MB', 'weights in float32'], [M.custom.latency.toFixed(1) + ' ms', 'per clip on Apple MPS']]
+  .map(([v, l]) => `<div class="kpi" style="background:var(--bg)"><strong class="num" style="color:var(--ink)">${esc(v)}</strong><span style="color:var(--mute)">${esc(l)}</span></div>`).join('');
+
+const pos = (v, a, b) => Math.max(0, Math.min(100, (v - a) / (b - a) * 100));
+const exps = [...D.experiments].sort((a, b) => b.val - a.val);
+const best = exps[0].key;
+$('exp-rows').innerHTML = exps.map(e => `<div class="dot"><span>${esc(e.label)}</span><div class="track"><s style="left:0;width:${pos(e.val, 70, 90)}%"></s><i class="${e.key === best ? 'hl' : e.key === 'baseline' ? 'base' : ''}" style="left:${pos(e.val, 70, 90)}%"></i></div><span class="num" style="text-align:right">${pct(e.val)}</span></div>`).join('');
+
+let curveMode = 'acc';
+function drawCurves() {
+  const s = $('curve-fig').querySelector('svg'), W = s.clientWidth, H = s.clientHeight, C = D.curves;
+  const m = {l: 44, r: 70, t: 14, b: 30}, n = C.epoch.length;
+  const tr = curveMode === 'acc' ? C.train_accuracy : C.train_loss, va = curveMode === 'acc' ? C.val_accuracy : C.val_loss;
+  const lo = curveMode === 'acc' ? 20 : 0, hi = curveMode === 'acc' ? 100 : Math.ceil(Math.max(...tr, ...va) * 2) / 2;
+  const X = i => m.l + i / (n - 1) * (W - m.l - m.r), Y = v => m.t + (hi - v) / (hi - lo) * (H - m.t - m.b);
+  let g = '';
+  const step = curveMode === 'acc' ? 20 : (hi > 1.5 ? 0.5 : 0.25);
+  for (let v = lo; v <= hi + 1e-9; v += step) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${css('--rule')}"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end" fill="${css('--mute')}">${curveMode === 'acc' ? v + '%' : v.toFixed(2)}</text>`;
+  for (const e of [1, 10, 20, 30, 40, n]) if (e <= n) g += `<text x="${X(e - 1)}" y="${H - 8}" text-anchor="middle" fill="${css('--mute')}">${e}</text>`;
+  const bi = C.epoch.indexOf(36);
+  if (bi >= 0) g += `<line x1="${X(bi)}" x2="${X(bi)}" y1="${m.t}" y2="${H - m.b}" stroke="${css('--acc')}" stroke-dasharray="4 4"/><text x="${X(bi) - 6}" y="${m.t + 12}" text-anchor="end" fill="${css('--acc')}">best epoch 36</text>`;
+  const line = (arr, col) => `<polyline fill="none" stroke="${col}" stroke-width="2.5" points="${arr.map((v, i) => X(i) + ',' + Y(v)).join(' ')}"/>`;
+  g += line(tr, css('--mute')) + line(va, css('--rose'));
+  g += `<text x="${X(n - 1) + 6}" y="${Y(tr[n - 1]) + 4}" fill="${css('--mute')}">training</text><text x="${X(n - 1) + 6}" y="${Y(va[n - 1]) + 4}" fill="${css('--rose')}">validation</text>`;
+  s.innerHTML = g;
+  $('c-acc').setAttribute('aria-pressed', curveMode === 'acc'); $('c-loss').setAttribute('aria-pressed', curveMode === 'loss');
+}
+$('c-acc').onclick = () => { curveMode = 'acc'; drawCurves(); };
+$('c-loss').onclick = () => { curveMode = 'loss'; drawCurves(); };
+
+const stageCol = {frozen: 'var(--mute)', partial: 'var(--rose)', full: 'var(--acc)'};
+$('stage-rows').innerHTML = D.stages.map(r => {
+  const ks = ['frozen', 'partial', 'full'].filter(k => r[k] != null), vals = ks.map(k => r[k]);
+  const a = pos(Math.min(...vals), 74, 90), b = pos(Math.max(...vals), 74, 90);
+  return `<div class="st"><span>${esc(r.name)}</span><div class="track"><s style="left:${a}%;width:${b - a}%"></s><s style="left:${pos(M.custom.acc, 74, 90)}%;width:2px;top:4px;height:26px;background:var(--acc);opacity:.35"></s>${ks.map(k => `<i style="left:${pos(r[k], 74, 90)}%;background:${stageCol[k]}" title="${k} ${pct(r[k])}"></i>`).join('')}<b style="left:${pos(Math.max(...vals), 74, 90)}%">${pct(Math.max(...vals))}</b></div></div>`;
+}).join('');
+$('seed-mean').textContent = `${D.seeds.mean.toFixed(1)}% ± ${D.seeds.std.toFixed(1)}`;
+
+$('model-rows').innerHTML = D.models.map(md => `<tr${md.key === 'custom' ? ' style="font-weight:600"' : ''}><td data-l="Model">${esc(md.name)}<br><span class="note">${esc(md.stage)}</span></td><td data-l="Pretraining">${md.family === 'Custom' ? 'none' : esc(md.family)}</td><td class="r num" data-l="Accuracy">${pct(md.acc, 2)}</td><td class="r num" data-l="Macro F1">${pct(md.f1, 2)}</td><td class="r num" data-l="Parameters">${big(md.params)}</td><td class="r num" data-l="MACs">${big(md.macs)}</td><td class="r num" data-l="Latency">${md.latency == null ? '–' : md.latency.toFixed(1) + ' ms'}</td><td class="r num" data-l="Checkpoint">${md.mib == null ? '–' : md.mib.toFixed(0) + ' MB'}</td></tr>`).join('');
+
+const pcKeys = Object.keys(D.perclass);
+let pcSel = 'resnet18';
+$('pc-models').innerHTML = pcKeys.map(k => `<button data-k="${k}" aria-pressed="${k === pcSel}">${esc(D.perclass[k].name)} · ${pct(M[k].acc)}</button>`).join('');
+$('pc-models').onclick = e => { const b = e.target.closest('button'); if (b) { pcSel = b.dataset.k; drawPerClass(); } };
+function drawPerClass() {
+  const P = D.perclass[pcSel], names = D.classes.map(c => c.name);
+  for (const b of $('pc-models').querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.k === pcSel);
+  const order = names.map((n, i) => i).sort((a, b) => P.f1[a] - P.f1[b]);
+  $('f1-rows').innerHTML = order.map(i => `<div class="row"><span>${esc(pretty(names[i]))}</span><div class="bar"><i class="${P.f1[i] < 80 ? 'hl' : ''}" style="width:${P.f1[i]}%"></i></div><span class="v num">${pct(P.f1[i])}</span></div>`).join('');
+  const short = n => ({air_conditioner: 'air cond.', children_playing: 'children', engine_idling: 'engine', street_music: 'street music'}[n] || pretty(n));
+  const abbr = n => n.split('_').map(w => w[0]).join('').toUpperCase();
+  let h = '<div></div>' + names.map(n => `<div class="colh" title="${esc(pretty(n))}">${abbr(n)}</div>`).join('');
+  P.confusion.forEach((row, i) => {
+    const tot = row.reduce((a, b) => a + b, 0) || 1;
+    h += `<div class="lab">${esc(short(names[i]))}</div>` + row.map((v, j) => {
+      const f = v / tot, diag = i === j;
+      const bg = v === 0 ? 'transparent' : diag ? `color-mix(in srgb, #2b1145 ${20 + f * 80}%, transparent)` : `color-mix(in srgb, #ee6a35 ${15 + f * 85}%, transparent)`;
+      const fg = diag && f > .5 ? '#fff' : 'inherit';
+      return `<div style="background:${bg};color:${fg}" title="${esc(pretty(names[i]))} → ${esc(pretty(names[j]))}: ${v}">${v || ''}</div>`;
+    }).join('');
+  });
+  $('cm').innerHTML = h;
+}
+
+function drawTest() {
+  if (!D.test || !D.test.length) {
+    $('test-body').innerHTML = `<div class="pending"><div><h3>Not run yet, on purpose</h3><p>Fold 10 (${D.splits.test.toLocaleString('en-US')} clips) is untouched. Every number above is from validation fold 9, which was used to choose models. The test fold is run once, by one shared script, after all checkpoints are frozen, so the final numbers stay unbiased.</p></div><div><h3>Checkpoints ready for the run</h3><ol><li>Custom CNN: <code>checkpoints/best_cnn.pth</code></li><li>ResNet18: <code>checkpoints/best_transfer_resnet18.pth</code></li><li>MobileNetV2: <code>checkpoints/best_transfer_mobilenet_v2.pth</code></li></ol><p class="note">When the results exist, save them as <code>reports/final_test_results.csv</code> and rebuild this page.</p></div></div>`;
+    return;
+  }
+  $('test-title').textContent = 'Final test on fold 10, run once';
+  $('test-body').innerHTML = `<div class="scroll"><table class="stack"><thead><tr><th>Model</th><th class="r">Accuracy</th><th class="r">Macro precision</th><th class="r">Macro recall</th><th class="r">Macro F1</th><th class="r">Validation</th></tr></thead><tbody>${D.test.map(r => `<tr><td data-l="Model">${esc(r.model)}</td><td class="r num" data-l="Accuracy">${pct(r.accuracy, 2)}</td><td class="r num" data-l="Macro precision">${pct(r.macro_precision, 2)}</td><td class="r num" data-l="Macro recall">${pct(r.macro_recall, 2)}</td><td class="r num" data-l="Macro F1">${pct(r.macro_f1, 2)}</td><td class="r num" data-l="Validation">${pct(r.validation_accuracy, 2)}</td></tr>`).join('')}</tbody></table></div><p class="note">Test fold 10, ${D.splits.test.toLocaleString('en-US')} clips, evaluated once with the shared script after model selection on fold 9.</p>`;
+}
+
+if (D.commit) $('commit').textContent = ` at commit ${D.commit}`;
+drawClasses(); drawPerClass(); drawTest();
+const heroObs = new ResizeObserver(drawHero); heroObs.observe($('hero-fig'));
+const curveObs = new ResizeObserver(drawCurves); curveObs.observe($('curve-fig'));
+const themeObs = new MutationObserver(() => { drawHero(); drawCurves(); }); themeObs.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+}
+</script>
+</body>
+</html>
