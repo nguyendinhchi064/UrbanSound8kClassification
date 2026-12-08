@@ -154,7 +154,7 @@ The script stops if a checkpoint does not reproduce its recorded validation accu
 
 ## Results demo
 
-Open [demo/index.html](demo/index.html) in a browser for a one-page summary of the results: dataset, spectrograms, the custom CNN, training experiments, transfer learning and per-class errors. It works offline. After results change, rebuild it from the files in `reports/`:
+Open [demo/index.html](demo/index.html) in a browser for a one-page summary of the results: dataset, spectrograms, the custom CNN, training experiments, transfer learning and per-class errors. It works offline. After results change, rebuild it from the files in `reports/` or using scripts:
 
 ```bash
 python -m scripts.build_demo
